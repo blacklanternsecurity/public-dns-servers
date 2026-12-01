@@ -24,9 +24,10 @@ jobs:
     # ~80 min expected at max_workers=10; headroom for a slow week
     timeout-minutes: 180
     steps:
-      - uses: actions/checkout@v7
+      # add-and-commit pushes with the credentials checkout persists.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # zizmor: ignore[artipacked]
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Install dependencies
@@ -36,7 +37,7 @@ jobs:
       - name: Refresh nameservers.txt
         run: poetry run python public_dns_servers/clean_nameservers.py
       - name: git add nameservers.txt
-        uses: EndBug/add-and-commit@v10
+        uses: EndBug/add-and-commit@290ea2c423ad77ca9c62ae0f5b224379612c0321 # v10
         with:
           add: "nameservers.txt"
           default_author: github_actions

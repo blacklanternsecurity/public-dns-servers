@@ -6,9 +6,10 @@ name: Collect stats on DNS servers using whoami.akamai.net
 # went stale from 2024-09 onward. Chain off the refresh workflow instead.
 
 on:
-  workflow_run:
+  workflow_run: # zizmor: ignore[dangerous-triggers] -- starts after the scheduled refresh; checks out the default branch, never PR code
     workflows: ["refresh nameservers"]
     types: [completed]
+    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -27,7 +28,8 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       github.event.workflow_run.conclusion == 'success'
     steps:
-      - uses: actions/checkout@v7
+      # add-and-commit pushes with the credentials checkout persists.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # zizmor: ignore[artipacked]
         with:
           # On workflow_run, the default checkout can resolve to the commit that
           # started the *refresh* run, i.e. before nameservers.txt was updated.
@@ -35,7 +37,7 @@ jobs:
           # add-and-commit has a real branch to push back to.
           ref: ${{ github.event.repository.default_branch }}
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Install ASN database
@@ -64,7 +66,7 @@ jobs:
           print(f"{len(asns):,} ASNs covering {nameservers:,} nameservers")
           PY
       - name: git add nameservers_by_asn.json
-        uses: EndBug/add-and-commit@v10
+        uses: EndBug/add-and-commit@290ea2c423ad77ca9c62ae0f5b224379612c0321 # v10
         with:
           add: "nameservers_by_asn.json"
           default_author: github_actions
